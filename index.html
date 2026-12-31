@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ClarityUp — Minimalist Image & Text Upscaler</title>
+  <title>ClarityUp — Minimalist Image Upscaler & Compressor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -31,7 +31,7 @@
       background-color: var(--bg);
       color: var(--text-main);
       line-height: 1.5;
-      padding: 32px 16px 64px;
+      padding: 28px 16px 64px;
     }
 
     .container {
@@ -40,7 +40,7 @@
     }
 
     header {
-      margin-bottom: 28px;
+      margin-bottom: 24px;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
@@ -74,14 +74,14 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 24px;
+      padding: 22px;
       margin-bottom: 20px;
     }
 
     .dropzone {
       border: 1.5px dashed #cbd5e1;
       border-radius: 12px;
-      padding: 40px 20px;
+      padding: 36px 20px;
       text-align: center;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -94,9 +94,9 @@
     }
 
     .dropzone-icon {
-      width: 40px;
-      height: 40px;
-      margin: 0 auto 12px;
+      width: 38px;
+      height: 38px;
+      margin: 0 auto 10px;
       color: var(--text-main);
     }
 
@@ -117,7 +117,7 @@
 
     .controls {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 16px;
       margin-top: 20px;
       padding-top: 20px;
@@ -146,8 +146,8 @@
       flex: 1;
       border: none;
       background: transparent;
-      padding: 8px 10px;
-      font-size: 13px;
+      padding: 8px 8px;
+      font-size: 12.5px;
       font-weight: 500;
       border-radius: 7px;
       cursor: pointer;
@@ -165,7 +165,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      height: 40px;
+      height: 38px;
     }
 
     input[type="range"] {
@@ -176,8 +176,14 @@
     .range-val {
       font-size: 13px;
       font-weight: 600;
-      min-width: 34px;
+      min-width: 48px;
       text-align: right;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
     }
 
     .actions {
@@ -197,6 +203,7 @@
     .btn-group {
       display: flex;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .btn {
@@ -268,7 +275,7 @@
       padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       flex: 1;
     }
 
@@ -285,7 +292,12 @@
       color: var(--text-muted);
     }
 
-    .item-dims span.done {
+    .item-size {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .done {
       color: var(--success);
       font-weight: 500;
     }
@@ -323,9 +335,9 @@
     <header>
       <div class="brand">
         <h1>ClarityUp</h1>
-        <p>Perbesar resolusi hingga 8 gambar sekaligus langsung di browser kamu.</p>
+        <p>Upscale foto/teks dan kompres ukuran gambar (MB ke KB) langsung di perangkat kamu.</p>
       </div>
-      <div class="badge">100% Client Side · Privasi Aman</div>
+      <div class="badge">Ringan di HP · 100% Client Side</div>
     </header>
 
     <div class="card">
@@ -340,14 +352,15 @@
 
       <div class="controls">
         <div class="control-group">
-          <label>Mode Peningkatan</label>
+          <label>Mode Proses</label>
           <div class="segmented" id="modeControl">
-            <button type="button" data-mode="photo" class="active">Foto Umum</button>
-            <button type="button" data-mode="text">Teks & Dokumen</button>
+            <button type="button" data-mode="photo" class="active">Foto</button>
+            <button type="button" data-mode="text">Teks</button>
+            <button type="button" data-mode="compress">Downsize KB</button>
           </div>
         </div>
 
-        <div class="control-group">
+        <div class="control-group" id="scaleGroup">
           <label>Skala Pembesaran</label>
           <div class="segmented" id="scaleControl">
             <button type="button" data-scale="2" class="active">2x</button>
@@ -356,12 +369,21 @@
           </div>
         </div>
 
-        <div class="control-group">
+        <div class="control-group" id="sharpnessGroup">
           <label>Ketajaman (Sharpen)</label>
           <div class="range-wrap">
             <input type="range" id="sharpness" min="0" max="100" value="45">
             <span class="range-val" id="sharpnessVal">45%</span>
           </div>
+        </div>
+
+        <div class="control-group hidden" id="targetSizeGroup">
+          <label>Target Ukuran Maksimal</label>
+          <div class="range-wrap">
+            <input type="range" id="targetKb" min="50" max="1000" step="25" value="250">
+            <span class="range-val" id="targetKbVal">250 KB</span>
+          </div>
+          <p class="hint">Resolusi dijaga tetap tajam dengan format WebP/JPG.</p>
         </div>
       </div>
 
@@ -370,20 +392,22 @@
         <div class="btn-group">
           <button type="button" class="btn btn-secondary hidden" id="clearBtn">Hapus Semua</button>
           <button type="button" class="btn btn-secondary hidden" id="downloadAllBtn">Unduh Semua</button>
-          <button type="button" class="btn btn-primary" id="processBtn" disabled>Mulai Upscale</button>
+          <button type="button" class="btn btn-primary" id="processBtn" disabled>Mulai Proses</button>
         </div>
       </div>
     </div>
 
     <div class="grid" id="grid"></div>
-    <p class="note">Seluruh proses dilakukan di perangkat kamu tanpa mengunggah gambar ke server mana pun.</p>
+    <p class="note">Gambar diproses memakai Blob agar memori HP tetap ringan dan proses unduh tidak nge-lag.</p>
   </div>
 
   <script>
     const MAX_FILES = 8;
+    const MAX_CANVAS_SIDE = 2400; // Batas aman agar RAM HP tidak penuh saat upscale
     let items = [];
     let currentMode = 'photo';
     let currentScale = 2;
+    let isProcessing = false;
 
     const dropzone = document.getElementById('dropzone');
     const fileInput = document.getElementById('fileInput');
@@ -394,9 +418,18 @@
     const downloadAllBtn = document.getElementById('downloadAllBtn');
     const sharpnessInput = document.getElementById('sharpness');
     const sharpnessVal = document.getElementById('sharpnessVal');
+    const targetKbInput = document.getElementById('targetKb');
+    const targetKbVal = document.getElementById('targetKbVal');
+    const scaleGroup = document.getElementById('scaleGroup');
+    const sharpnessGroup = document.getElementById('sharpnessGroup');
+    const targetSizeGroup = document.getElementById('targetSizeGroup');
 
     sharpnessInput.addEventListener('input', (e) => {
       sharpnessVal.textContent = `${e.target.value}%`;
+    });
+
+    targetKbInput.addEventListener('input', (e) => {
+      targetKbVal.textContent = `${e.target.value} KB`;
     });
 
     document.querySelectorAll('#modeControl button').forEach(btn => {
@@ -404,10 +437,17 @@
         document.querySelectorAll('#modeControl button').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         currentMode = btn.dataset.mode;
+
+        const isCompress = currentMode === 'compress';
+        scaleGroup.classList.toggle('hidden', isCompress);
+        sharpnessGroup.classList.toggle('hidden', isCompress);
+        targetSizeGroup.classList.toggle('hidden', !isCompress);
+
         if (currentMode === 'text' && Number(sharpnessInput.value) < 65) {
           sharpnessInput.value = 75;
           sharpnessVal.textContent = '75%';
         }
+        processBtn.textContent = isCompress ? 'Mulai Downsize' : 'Mulai Upscale';
       });
     });
 
@@ -432,6 +472,12 @@
     });
     fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
 
+    function formatBytes(bytes) {
+      if (!bytes) return '0 KB';
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
     function handleFiles(fileList) {
       const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
       const remaining = MAX_FILES - items.length;
@@ -441,57 +487,69 @@
       }
       const selected = files.slice(0, remaining);
       selected.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            items.push({
-              id: crypto.randomUUID(),
-              name: file.name,
-              originalUrl: e.target.result,
-              width: img.naturalWidth,
-              height: img.naturalHeight,
-              imgElement: img,
-              outputUrl: null,
-              outWidth: null,
-              outHeight: null
-            });
-            updateUI();
-          };
-          img.src = e.target.result;
+        const previewUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          items.push({
+            id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())),
+            name: file.name,
+            file: file,
+            originalSize: file.size,
+            previewUrl: previewUrl,
+            width: img.naturalWidth,
+            height: img.naturalHeight,
+            outputUrl: null,
+            outputBlob: null,
+            outputSize: null,
+            outWidth: null,
+            outHeight: null,
+            outLabel: null,
+            outExt: 'jpg'
+          });
+          updateUI();
         };
-        reader.readAsDataURL(file);
+        img.src = previewUrl;
       });
       fileInput.value = '';
     }
 
+    function releaseItemUrls(item) {
+      if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+      if (item.outputUrl) URL.revokeObjectURL(item.outputUrl);
+    }
+
     function updateUI() {
       statusText.textContent = `Siap diproses: ${items.length}/${MAX_FILES} gambar`;
-      processBtn.disabled = items.length === 0;
-      clearBtn.classList.toggle('hidden', items.length === 0);
+      processBtn.disabled = items.length === 0 || isProcessing;
+      clearBtn.classList.toggle('hidden', items.length === 0 || isProcessing);
       const hasOutput = items.some(item => item.outputUrl);
-      downloadAllBtn.classList.toggle('hidden', !hasOutput);
+      downloadAllBtn.classList.toggle('hidden', !hasOutput || isProcessing);
 
       grid.innerHTML = '';
       items.forEach(item => {
         const card = document.createElement('div');
         card.className = 'item-card';
         const dimsText = item.outputUrl
-          ? `<span class="done">${item.outWidth}×${item.outHeight} (${currentScale}x)</span>`
+          ? `<span class="done">${item.outWidth}×${item.outHeight} (${item.outLabel})</span>`
           : `${item.width}×${item.height} px`;
+        const sizeText = item.outputSize
+          ? `${formatBytes(item.originalSize)} → <span class="done">${formatBytes(item.outputSize)}</span>`
+          : formatBytes(item.originalSize);
+        const fileNameOut = `clarityup-${sanitizeName(item.name, item.outExt)}`;
 
         card.innerHTML = `
           <div class="preview-box">
-            <img src="${item.outputUrl || item.originalUrl}" alt="${item.name}">
+            <img src="${item.outputUrl || item.previewUrl}" alt="${item.name}" loading="lazy">
           </div>
           <div class="item-meta">
             <div class="item-name" title="${item.name}">${item.name}</div>
             <div class="item-dims">${dimsText}</div>
+            <div class="item-size">${sizeText}</div>
             <div class="item-actions">
               ${item.outputUrl
-                ? `<a href="${item.outputUrl}" download="upscaled-${sanitizeName(item.name)}" class="btn btn-primary btn-sm">Unduh</a>`
+                ? `<a href="${item.outputUrl}" download="${fileNameOut}" class="btn btn-primary btn-sm">Unduh</a>`
                 : ''}
-              <button type="button" class="btn btn-secondary btn-sm" data-remove="${item.id}">Hapus</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-remove="${item.id}" ${isProcessing ? 'disabled' : ''}>Hapus</button>
             </div>
           </div>
         `;
@@ -500,57 +558,183 @@
 
       grid.querySelectorAll('[data-remove]').forEach(btn => {
         btn.addEventListener('click', () => {
+          const target = items.find(i => i.id === btn.dataset.remove);
+          if (target) releaseItemUrls(target);
           items = items.filter(i => i.id !== btn.dataset.remove);
           updateUI();
         });
       });
     }
 
-    function sanitizeName(name) {
+    function sanitizeName(name, ext) {
       const base = name.replace(/\.[^/.]+$/, '');
-      return `${base}.png`;
+      return `${base}.${ext}`;
     }
 
     clearBtn.addEventListener('click', () => {
+      items.forEach(releaseItemUrls);
       items = [];
       updateUI();
     });
 
     processBtn.addEventListener('click', async () => {
-      processBtn.disabled = true;
+      if (isProcessing || items.length === 0) return;
+      isProcessing = true;
+      updateUI();
+
       const strength = Number(sharpnessInput.value) / 100;
+      const targetKb = Number(targetKbInput.value);
 
       for (let i = 0; i < items.length; i++) {
         statusText.textContent = `Memproses gambar ${i + 1} dari ${items.length}...`;
-        await new Promise(r => setTimeout(r, 30));
-        const result = upscaleImage(items[i].imgElement, currentScale, currentMode, strength);
-        items[i].outputUrl = result.dataUrl;
-        items[i].outWidth = result.width;
-        items[i].outHeight = result.height;
+        await new Promise(r => setTimeout(r, 40));
+
+        const item = items[i];
+        if (item.outputUrl) {
+          URL.revokeObjectURL(item.outputUrl);
+          item.outputUrl = null;
+        }
+
+        const img = await loadImage(item.previewUrl);
+        let result;
+
+        if (currentMode === 'compress') {
+          result = await compressImageToTarget(img, targetKb);
+        } else {
+          result = await upscaleImage(img, currentScale, currentMode, strength);
+        }
+
+        item.outputBlob = result.blob;
+        item.outputUrl = URL.createObjectURL(result.blob);
+        item.outputSize = result.blob.size;
+        item.outWidth = result.width;
+        item.outHeight = result.height;
+        item.outLabel = result.label;
+        item.outExt = result.ext;
+
         updateUI();
+        await new Promise(r => setTimeout(r, 25));
       }
 
-      statusText.textContent = `Selesai. ${items.length} gambar berhasil ditingkatkan.`;
-      processBtn.disabled = false;
+      isProcessing = false;
+      statusText.textContent = `Selesai. ${items.length} gambar siap diunduh.`;
+      updateUI();
     });
 
-    downloadAllBtn.addEventListener('click', () => {
-      items.forEach((item, idx) => {
-        if (!item.outputUrl) return;
-        setTimeout(() => {
-          const a = document.createElement('a');
-          a.href = item.outputUrl;
-          a.download = `upscaled-${sanitizeName(item.name)}`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-        }, idx * 180);
+    downloadAllBtn.addEventListener('click', async () => {
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        if (!item.outputUrl) continue;
+        const a = document.createElement('a');
+        a.href = item.outputUrl;
+        a.download = `clarityup-${sanitizeName(item.name, item.outExt)}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        await new Promise(r => setTimeout(r, 450));
+      }
+    });
+
+    function loadImage(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = url;
       });
-    });
+    }
 
-    function upscaleImage(img, scale, mode, sharpness) {
-      const targetW = img.naturalWidth * scale;
-      const targetH = img.naturalHeight * scale;
+    function canvasToBlob(canvas, type, quality) {
+      return new Promise(resolve => canvas.toBlob(resolve, type, quality));
+    }
+
+    async function compressImageToTarget(img, targetKb) {
+      const targetBytes = targetKb * 1024;
+      let width = img.naturalWidth;
+      let height = img.naturalHeight;
+
+      // Mulai dengan resolusi asli jika wajar, batasi di 2400px hanya jika sangat besar
+      if (Math.max(width, height) > MAX_CANVAS_SIDE) {
+        const ratio = MAX_CANVAS_SIDE / Math.max(width, height);
+        width = Math.round(width * ratio);
+        height = Math.round(height * ratio);
+      }
+
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      let bestBlob = null;
+      let currentMime = 'image/webp';
+      let ext = 'webp';
+
+      // Cek apakah browser mendukung WebP export
+      canvas.width = 4;
+      canvas.height = 4;
+      const testWebp = await canvasToBlob(canvas, 'image/webp', 0.8);
+      if (!testWebp || testWebp.type !== 'image/webp') {
+        currentMime = 'image/jpeg';
+        ext = 'jpg';
+      }
+
+      for (let attempt = 0; attempt < 5; attempt++) {
+        canvas.width = width;
+        canvas.height = height;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, width, height);
+
+        // Cari kualitas tertinggi yang masuk di bawah targetBytes (binary search)
+        let low = 0.42;
+        let high = 0.92;
+        let candidate = null;
+
+        for (let step = 0; step < 5; step++) {
+          const mid = (low + high) / 2;
+          const blob = await canvasToBlob(canvas, currentMime, mid);
+          if (blob.size <= targetBytes) {
+            candidate = blob;
+            low = mid;
+          } else {
+            high = mid;
+          }
+          if (!bestBlob || blob.size < bestBlob.size) {
+            bestBlob = blob;
+          }
+        }
+
+        if (candidate) {
+          bestBlob = candidate;
+          break;
+        }
+
+        // Jika masih terlalu besar, turunkan dimensi bertahap agar gambar tetap tajam dan tidak pecah kompresi
+        width = Math.round(width * 0.84);
+        height = Math.round(height * 0.84);
+      }
+
+      // Bersihkan memori canvas
+      canvas.width = 0;
+      canvas.height = 0;
+
+      return {
+        blob: bestBlob,
+        width: width,
+        height: height,
+        label: 'Downsize',
+        ext: ext
+      };
+    }
+
+    async function upscaleImage(img, scale, mode, sharpness) {
+      let targetW = img.naturalWidth * scale;
+      let targetH = img.naturalHeight * scale;
+      let appliedScale = scale;
+
+      if (Math.max(targetW, targetH) > MAX_CANVAS_SIDE) {
+        const ratio = MAX_CANVAS_SIDE / Math.max(targetW, targetH);
+        targetW = Math.round(targetW * ratio);
+        targetH = Math.round(targetH * ratio);
+        appliedScale = Number((targetW / img.naturalWidth).toFixed(1));
+      }
 
       const canvas = document.createElement('canvas');
       canvas.width = targetW;
@@ -561,23 +745,37 @@
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, 0, 0, targetW, targetH);
 
-      const imageData = ctx.getImageData(0, 0, targetW, targetH);
-      const data = imageData.data;
+      if (mode === 'text' || sharpness > 0) {
+        const imageData = ctx.getImageData(0, 0, targetW, targetH);
+        const data = imageData.data;
 
-      if (mode === 'text') {
-        enhanceTextContrast(data);
+        if (mode === 'text') {
+          enhanceTextContrast(data);
+        }
+
+        if (sharpness > 0) {
+          const sharpened = applyConvolutionSharpen(data, targetW, targetH, mode === 'text' ? sharpness * 1.15 : sharpness * 0.65);
+          imageData.data.set(sharpened);
+        }
+
+        ctx.putImageData(imageData, 0, 0);
       }
 
-      if (sharpness > 0) {
-        const sharpened = applyConvolutionSharpen(data, targetW, targetH, mode === 'text' ? sharpness * 1.15 : sharpness * 0.7);
-        imageData.data.set(sharpened);
-      }
+      // Gunakan JPEG kualitas tinggi untuk foto agar ukuran file kecil dan tidak bikin HP nge-lag saat unduh
+      const mime = mode === 'text' ? 'image/png' : 'image/jpeg';
+      const ext = mode === 'text' ? 'png' : 'jpg';
+      const blob = await canvasToBlob(canvas, mime, 0.92);
 
-      ctx.putImageData(imageData, 0, 0);
+      // Bersihkan memori canvas
+      canvas.width = 0;
+      canvas.height = 0;
+
       return {
-        dataUrl: canvas.toDataURL('image/png'),
+        blob: blob,
         width: targetW,
-        height: targetH
+        height: targetH,
+        label: `${appliedScale}x`,
+        ext: ext
       };
     }
 
@@ -600,9 +798,14 @@
       const side = -amount;
 
       for (let y = 0; y < h; y++) {
+        const rowOffset = y * w * 4;
+        if (y === 0 || y === h - 1) {
+          dst.set(src.subarray(rowOffset, rowOffset + w * 4), rowOffset);
+          continue;
+        }
         for (let x = 0; x < w; x++) {
-          const idx = (y * w + x) * 4;
-          if (y === 0 || y === h - 1 || x === 0 || x === w - 1) {
+          const idx = rowOffset + x * 4;
+          if (x === 0 || x === w - 1) {
             dst[idx] = src[idx];
             dst[idx + 1] = src[idx + 1];
             dst[idx + 2] = src[idx + 2];
@@ -615,10 +818,9 @@
           const left = idx - 4;
           const right = idx + 4;
 
-          for (let c = 0; c < 3; c++) {
-            const val = src[idx + c] * center + (src[up + c] + src[down + c] + src[left + c] + src[right + c]) * side;
-            dst[idx + c] = Math.max(0, Math.min(255, val));
-          }
+          dst[idx] = Math.max(0, Math.min(255, src[idx] * center + (src[up] + src[down] + src[left] + src[right]) * side));
+          dst[idx + 1] = Math.max(0, Math.min(255, src[idx + 1] * center + (src[up + 1] + src[down + 1] + src[left + 1] + src[right + 1]) * side));
+          dst[idx + 2] = Math.max(0, Math.min(255, src[idx + 2] * center + (src[up + 2] + src[down + 2] + src[left + 2] + src[right + 2]) * side));
           dst[idx + 3] = src[idx + 3];
         }
       }
